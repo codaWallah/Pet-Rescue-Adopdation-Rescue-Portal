@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pet Adoption & Rescue Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Basic styles for messages and layout (ideally moved to style.css) */
+        body { font-family: sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        header { background-color: #007bff; color: white; padding: 15px 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: white; text-decoration: none; margin-left: 15px; font-weight: 500; transition: color 0.3s; }
+        nav a:hover { color: #d1ecf1; }
+        .logo { font-size: 1.5em; font-weight: bold; }
+        main { padding: 20px; min-height: 70vh; max-width: 1200px; margin: auto; }
+        footer { background-color: #343a40; color: white; text-align: center; padding: 15px 0; font-size: 0.9em; }
+        .messages { list-style: none; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .messages .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .messages .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .messages .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+        /* Responsive Nav Menu (basic mobile stacking) */
+        @media (max-width: 600px) {
+            nav { flex-direction: column; align-items: flex-start; }
+            nav a { margin: 5px 0 5px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="{% url 'home' %}">🐾 Pet Adoption and Rescue Portal</a>
+            </div>
+            <div>
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'report_pet' %}">Report Pet</a> 
+                <a href="{% url 'search' %}">Search</a> 
+                
+                {% if user.is_authenticated %}
+                    <span style="margin-left: 15px;">Hello, {{ user.username }}!</span>
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>
+            &copy; 2025 Pet Finder Project. | by Mohd Anash|
+            Contact: mohd.anash.niu@gmail.com | 
+            9508913641
+        </p>
+    </footer>
+
+</body>
+</html>
+
+
+
+

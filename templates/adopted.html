@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pet Adoption and Rescue Portal{% endblock %}</title>
+    
+    <style>
+        /* Basic styles for messages and layout (ideally moved to style.css) */
+        body { font-family: sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        header { background-color: #007bff; color: white; padding: 15px 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: white; text-decoration: none; margin-left: 15px; font-weight: 500; transition: color 0.3s; }
+        nav a:hover { color: #d1ecf1; }
+        .logo { font-size: 1.5em; font-weight: bold; }
+        main { padding: 20px; min-height: 70vh; max-width: 1200px; margin: auto; }
+        footer { background-color: #343a40; color: white; text-align: center; padding: 15px 0; font-size: 0.9em; }
+        .messages { list-style: none; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .messages .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .messages .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .messages .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+        /* Responsive Nav Menu (basic mobile stacking) */
+        @media (max-width: 600px) {
+            nav { flex-direction: column; align-items: flex-start; }
+            nav a { margin: 5px 0 5px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="{% url 'home' %}">🐾 Pet Adoption and Rescue Portal</a>
+            </div>
+            <div>
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'report_pet' %}">Report Pet</a> 
+                <a href="{% url 'search' %}">Search</a> 
+                
+                {% if user.is_authenticated %}
+                    <span style="margin-left: 15px;">Hello, {{ user.username }}!</span>
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rescue Pet Adoption Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for custom colors and font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#10b981', // Emerald green
+                        'secondary': '#f59e0b', // Amber yellow
+                        'background-light': '#f9fafb', // Light gray background
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #d1d5db; /* Gray-300 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #9ca3af; /* Gray-400 */
+        }
+        /* Custom styles for the modal - ADDED */
+        .modal-backdrop {
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="bg-background-light font-sans min-h-screen" style="background-image: url('https://i.ibb.co/v6WnJQFm/Pet.png'); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed;">
+
+        <div class="container mx-auto p-4 sm:p-8">
+        <!-- Header -->
+        <header class="text-center mb-8 sm:mb-12">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-800 tracking-tight">
+                Our Rescue Family
+            </h1>
+            <p class="text-lg text-gray-600 mt-2 max-w-2xl mx-auto">
+                Meet the wonderful pets waiting for their forever homes or currently recovering in our care.
+            </p>
+        </header>
+
+        <!-- Filter/Tab Buttons -->
+        <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4 mb-8 p-3 bg-white rounded-xl shadow-lg">
+            <button id="filter-all" class="filter-btn px-4 py-2 text-sm font-semibold rounded-lg transition duration-150 ease-in-out bg-primary text-white shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-primary/50" data-filter="all">
+                All Pets
+            </button>
+            <button id="filter-adoptable" class="filter-btn px-4 py-2 text-sm font-semibold rounded-lg transition duration-150 ease-in-out text-gray-700 bg-gray-100 hover:bg-primary/10 hover:text-primary focus:outline-none focus:ring-4 focus:ring-primary/50" data-filter="Adoptable">
+                Available for Adoption
+            </button>
+            <button id="filter-rescued" class="filter-btn px-4 py-2 text-sm font-semibold rounded-lg transition duration-150 ease-in-out text-gray-700 bg-gray-100 hover:bg-secondary/10 hover:text-secondary focus:outline-none focus:ring-4 focus:ring-secondary/50" data-filter="Rescued/Pending">
+                Rescued/Pending
+            </button>
+        </div>
+
+        <!-- Pet Cards Container -->
+        <div id="pets-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Pet cards will be inserted here by JavaScript -->
+        </div>
+
+        <!-- Empty State Message -->
+        <div id="empty-message" class="hidden text-center p-10 mt-10 bg-white rounded-xl shadow-inner border border-gray-200">
+            <p class="text-xl font-medium text-gray-500">
+                No pets match the current filter criteria.
+            </p>
+            <p class="text-gray-400 mt-2">Try selecting "All Pets" to see everyone!</p>
+        </div>
+    </div>
+
+    <!-- Contact Modal HTML Structure (Hidden by default) - ADDED START -->
+    <div id="contact-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onclick="closeContactModal()">
+        <div class="bg-white rounded-xl shadow-2xl p-6 sm:p-8 max-w-md w-11/12 transform transition-all duration-300 scale-95" onclick="event.stopPropagation()">
+            
+            <div class="flex justify-between items-start mb-4">
+                <h3 id="modal-title" class="text-2xl font-bold text-gray-800">Inquire About Pet</h3>
+                <button onclick="closeContactModal()" class="text-gray-400 hover:text-gray-600 focus:outline-none transition duration-150">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-gray-600 mb-6">
+                Thank you for your interest! Please contact us using the details below to start the adoption process.
+            </p>
+
+            <div class="space-y-4">
+                <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <p class="text-sm font-medium text-gray-500">Email Address</p>
+                    <a id="modal-email" href="mailto:mohd.anash@ciphermystic.me" class="text-lg font-semibold text-primary hover:text-emerald-600 transition duration-150">mohd.anash@ciphermystic.me</a>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <p class="text-sm font-medium text-gray-500">Phone Number</p>
+                    <a id="modal-phone" href="tel:+919508913641" class="text-lg font-semibold text-primary hover:text-emerald-600 transition duration-150">+91-9508913641</a>
+                </div>
+            </div>
+
+            <button onclick="closeContactModal()" class="mt-6 w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-emerald-600 transition duration-150 shadow-lg hover:shadow-xl">
+                Close
+            </button>
+        </div>
+    </div>
+    <!-- Contact Modal HTML Structure (Hidden by default) - ADDED END -->
+    
+    <script>
+        // Company Contact Information - ADDED
+        const companyEmail = "mohd.anash@ciphermystic.me";
+        const companyPhone = "+91-9508913641"; // Use the raw number for the mailto link: +15551234567
+
+        // Array of 12 Pet Objects
+        const pets = [
+            {
+                id: 1,
+                name: "Buddy",
+                breed: "Golden Retriever",
+                color: "Golden",
+                age: 3,
+                hobbies: ["Playing fetch", "Swimming"],
+                pros: ["Extremely friendly", "Great with kids", "Trainable"],
+                cons: ["Sheds a lot", "High energy needs"],
+                status: "Adoptable",
+                image: "https://i.ibb.co/Q2s3bb9/Pet-1.png"
+            },
+            {
+                id: 2,
+                name: "Luna",
+                breed: "Domestic Shorthair",
+                color: "Calico",
+                age: 1,
+                hobbies: ["Chasing laser pointers", "Napping in sunbeams"],
+                pros: ["Quiet and independent", "Potty trained", "Cuddly at night"],
+                cons: ["Slightly nervous around strangers"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRjOhX.md.png"
+            },
+            {
+                id: 3,
+                name: "Rocky",
+                breed: "American Pit Bull Mix",
+                color: "Brindle",
+                age: 5,
+                hobbies: ["Chewing bones", "Long car rides"],
+                pros: ["Very loyal", "Excellent guard dog", "Calm indoors"],
+                cons: ["Needs slow introduction to other dogs"],
+                status: "Rescued/Pending",
+                image: "https://iili.io/KsRjZCu.md.png"
+            },
+            {
+                id: 4,
+                name: "Pip",
+                breed: "Parakeet",
+                color: "Blue and Yellow",
+                age: 2,
+                hobbies: ["Singing loudly", "Mirror talking"],
+                pros: ["Low maintenance (in terms of space)", "Very cheerful"],
+                cons: ["Can be noisy", "Cage needs daily cleaning"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRjyvV.md.png"
+            },
+            {
+                id: 5,
+                name: "Shadow",
+                breed: "German Shepherd",
+                color: "Black/Tan",
+                age: 8,
+                hobbies: ["Walking trails", "Training exercises"],
+                pros: ["Experienced and mellow", "Knows many commands", "Protective"],
+                cons: ["Needs medication for joint support"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRjm3x.md.png"
+            },
+            {
+                id: 6,
+                name: "Milo",
+                breed: "Dachshund",
+                color: "Brown",
+                age: 4,
+                hobbies: ["Digging holes", "Burrowing under blankets"],
+                pros: ["Great lap dog", "Very amusing personality"],
+                cons: ["Prone to back issues (needs careful handling)"],
+                status: "Rescued/Pending",
+                image: "https://iili.io/KsRwYFf.md.png"
+            },
+            {
+                id: 7,
+                name: "Peanut",
+                breed: "Rabbit (Holland Lop)",
+                color: "Grey",
+                age: 1,
+                hobbies: ["Binky jumps", "Chewing hay"],
+                pros: ["Quiet pet", "Adorable appearance"],
+                cons: ["Requires specific diet", "Needs space to roam safely"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRwX6b.md.png"
+            },
+            {
+                id: 8,
+                name: "Zeus",
+                breed: "Maine Coon",
+                color: "Grey Tabby",
+                age: 6,
+                hobbies: ["Playing with water", "Following people around"],
+                pros: ["Very large and affectionate", "Dog-like personality"],
+                cons: ["Requires frequent grooming"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRwGt9.md.png"
+            },
+            {
+                id: 9,
+                name: "Daisy",
+                breed: "Beagle",
+                color: "Tricolor",
+                age: 7,
+                hobbies: ["Sniffing everything", "Napping after meals"],
+                pros: ["Loves all people", "Has a very gentle disposition"],
+                cons: ["Can be vocal (baying)"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRwjFj.md.png"
+            },
+            {
+                id: 10,
+                name: "Bolt",
+                breed: "Border Collie Mix",
+                color: "Black and White",
+                age: 2,
+                hobbies: ["Learning tricks", "Herding toys"],
+                pros: ["Extremely intelligent", "High desire to please"],
+                cons: ["Needs constant mental stimulation"],
+                status: "Rescued/Pending",
+                image: "https://iili.io/KsRwboX.md.png"
+            },
+            {
+                id: 11,
+                name: "Toby",
+                breed: "Pomeranian",
+                color: "White",
+                age: 10,
+                hobbies: ["Sitting on laps", "Short, gentle walks"],
+                pros: ["Low impact needs", "Very sweet senior dog"],
+                cons: ["Needs occasional dental work"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRwmVn.md.png"
+            },
+            {
+                id: 12,
+                name: "Coral",
+                breed: "Betta Fish",
+                color: "Red and Blue",
+                age: 0.5,
+                hobbies: ["Flaring at reflections", "Eating flakes"],
+                pros: ["Calming presence", "Requires minimal space"],
+                cons: ["Needs heated tank"],
+                status: "Adoptable",
+                image: "https://iili.io/KsRN9KG.md.png"
+            }
+        ];
+
+        const petsContainer = document.getElementById('pets-container');
+        const emptyMessage = document.getElementById('empty-message');
+        const contactModal = document.getElementById('contact-modal'); // ADDED
+        const modalTitle = document.getElementById('modal-title');     // ADDED
+        const modalEmail = document.getElementById('modal-email');     // ADDED
+        const modalPhone = document.getElementById('modal-phone');     // ADDED
+
+
+        /**
+         * Shows the contact modal with the specific pet's name. - ADDED
+         * @param {string} petName - The name of the pet being inquired about.
+         */
+        function showContactModal(petName) { // ADDED
+            modalTitle.textContent = `Inquire About ${petName}`;
+            modalEmail.textContent = companyEmail;
+            modalEmail.setAttribute('href', `mailto:${companyEmail}`);
+            modalPhone.textContent = companyPhone;
+            // Note: The tel: link uses the raw number for better compatibility
+            modalPhone.setAttribute('href', `tel:+919508913641`); 
+            
+            // Show the modal
+            contactModal.classList.add('active');
+            
+            // Prevent scrolling on the body when the modal is open
+            document.body.style.overflow = 'hidden';
+        }
+
+        /**
+         * Hides the contact modal. - ADDED
+         */
+        function closeContactModal() { // ADDED
+            // Hide the modal
+            contactModal.classList.remove('active');
+            
+            // Re-enable scrolling on the body
+            document.body.style.overflow = '';
+        }
+
+        /**
+         * Generates the HTML string for a single pet card.
+         * @param {object} pet - The pet data object.
+         */
+        function createPetCard(pet) {
+            const statusColor = pet.status === 'Adoptable' ? 'bg-primary text-white' : 'bg-secondary text-gray-800';
+
+            // Helper function to create badge HTML
+            const createBadge = (text, bgColor, textColor) => `
+                <span class="inline-block ${bgColor} ${textColor} text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">
+                    ${text}
+                </span>
+            `;
+
+            const prosHtml = pet.pros.map(pro => createBadge(pro, 'bg-green-100', 'text-green-800')).join('');
+            const consHtml = pet.cons.map(con => createBadge(con, 'bg-red-100', 'text-red-800')).join('');
+            const hobbiesHtml = pet.hobbies.map(hobby => createBadge(hobby, 'bg-indigo-100', 'text-indigo-800')).join('');
+
+            return `
+                <div class="bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-[1.02] transition-all duration-300">
+                    <!-- Image Area -->
+                    <div class="h-70 overflow-hidden">
+                        <img src="${pet.image}" alt="${pet.name}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='https://placehold.co/400x300/cbd5e1/000000?text=Image+Unavailable';" loading="lazy">
+                    </div>
+
+                    <div class="p-6">
+                        <!-- Name & Status -->
+                        <div class="flex justify-between items-start mb-4">
+                            <h2 class="text-3xl font-bold text-gray-800">${pet.name}</h2>
+                            <span class="text-xs font-bold uppercase py-1 px-3 rounded-full shadow-md ${statusColor}">
+                                ${pet.status}
+                            </span>
+                        </div>
+
+                        <!-- Details Grid -->
+                        <div class="text-sm text-gray-600 space-y-2 mb-4">
+                            <p><span class="font-semibold text-gray-700">Breed:</span> ${pet.breed}</p>
+                            <p><span class="font-semibold text-gray-700">Color:</span> ${pet.color}</p>
+                            <p><span class="font-semibold text-gray-700">Age:</span> ${pet.age} ${pet.age > 1 ? 'years' : 'year'} old</p>
+                        </div>
+
+                        <!-- Hobbies Section -->
+                        <div class="mb-4">
+                            <h3 class="text-base font-semibold text-indigo-600 mb-2">Hobbies</h3>
+                            <div class="flex flex-wrap gap-2">
+                                ${hobbiesHtml}
+                            </div>
+                        </div>
+
+                        <!-- Pros/Cons Section -->
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-base font-semibold text-green-600 mb-2">The Good (Pros)</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    ${prosHtml}
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-semibold text-red-600 mb-2">The Needs (Cons)</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    ${consHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Call to Action -->
+                        ${pet.status === 'Adoptable' ? `
+                            <button onclick="showContactModal('${pet.name}')" class="mt-6 w-full py-3 bg-primary text-white font-bold rounded-lg hover:bg-emerald-600 transition duration-150 shadow-lg hover:shadow-xl">
+                                Inquire About ${pet.name}
+                            </button>
+                        ` : `
+                            <button disabled class="mt-6 w-full py-3 bg-gray-400 text-gray-100 font-bold rounded-lg cursor-not-allowed">
+                                Pending Care
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the filtered list of pets.
+         * @param {string} filter - The status to filter by ('all', 'Adoptable', 'Rescued/Pending').
+         */
+        function renderPets(filter) {
+            // Filter the pets array based on the status
+            const filteredPets = filter === 'all'
+                ? pets
+                : pets.filter(pet => pet.status === filter);
+
+            petsContainer.innerHTML = '';
+            
+            if (filteredPets.length === 0) {
+                emptyMessage.classList.remove('hidden');
+            } else {
+                emptyMessage.classList.add('hidden');
+                // Generate and insert the HTML for each pet
+                const petHtml = filteredPets.map(createPetCard).join('');
+                petsContainer.innerHTML = petHtml;
+            }
+
+            // Update button active state
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-filter') === filter;
+                if (isSelected) {
+                    btn.classList.add('bg-primary', 'text-white', 'shadow-md', 'hover:shadow-lg');
+                    btn.classList.remove('bg-gray-100', 'text-gray-700', 'hover:bg-primary/10', 'hover:text-primary', 'hover:bg-secondary/10', 'hover:text-secondary');
+                    // Add secondary styling for 'Rescued/Pending' button when active
+                    if (filter === 'Rescued/Pending') {
+                        btn.classList.add('bg-secondary', 'text-white');
+                        btn.classList.remove('bg-primary', 'text-white');
+                    }
+                } else {
+                    btn.classList.add('bg-gray-100', 'text-gray-700');
+                    btn.classList.remove('bg-primary', 'text-white', 'bg-secondary', 'shadow-md', 'hover:shadow-lg');
+                    if (btn.getAttribute('data-filter') === 'Adoptable') {
+                        btn.classList.add('hover:bg-primary/10', 'hover:text-primary');
+                    } else if (btn.getAttribute('data-filter') === 'Rescued/Pending') {
+                        btn.classList.add('hover:bg-secondary/10', 'hover:text-secondary');
+                    }
+                }
+            });
+        }
+
+        // Event listeners for filter buttons
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const filter = e.currentTarget.getAttribute('data-filter');
+                    renderPets(filter);
+                });
+            });
+
+            // Initial render
+            renderPets('all');
+
+            // Optional: Close modal with the ESC key - ADDED
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && contactModal.classList.contains('active')) {
+                    closeContactModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

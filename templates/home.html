@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Find Lost Pets{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1>Reuniting Pets and People</h1>
+    <p class="overview-text">
+        Welcome to Pet Adoption & Rescue Portal—your community platform dedicated to safely reuniting lost pets with their owners. 
+        Whether you've lost a furry friend or found a stray, we connect you with the right people fast.
+    </p>
+
+    <div class="cta-buttons">
+        <a href="{% url 'rescue_adopted' %}" class="btn-primary-cta">
+            <i class="fa fa-plus-circle"></i> Rescue & Adopted Pet
+        </a>
+        <a href="{% url 'search' %}" class="btn-secondary-cta">
+            <i class="fa fa-search"></i> Search Missing Pets
+        </a>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <h3>Quick Reporting</h3>
+            <p>File a detailed report in under 5 minutes.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Community Alerts</h3>
+            <p>Notify local users immediately about a lost pet.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Secure Communication</h3>
+            <p>Safely connect with other users without sharing personal info.</p>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> 
+
+<style>
+    .hero-section {
+        text-align: center;
+        padding: 50px 20px;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .hero-section h1 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 2.5em;
+    }
+    .overview-text {
+        color: #666;
+        font-size: 1.1em;
+        max-width: 700px;
+        margin: 0 auto 30px auto;
+    }
+    .cta-buttons {
+        margin-bottom: 40px;
+    }
+    .btn-primary-cta, .btn-secondary-cta {
+        display: inline-block;
+        padding: 12px 25px;
+        margin: 10px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: background-color 0.3s;
+    }
+    .btn-primary-cta {
+        background-color: #28a745; /* Success Green */
+        color: white;
+        border: 2px solid #28a745;
+    }
+    .btn-primary-cta:hover {
+        background-color: #218838;
+    }
+    .btn-secondary-cta {
+        background-color: transparent;
+        color: #007bff;
+        border: 2px solid #007bff;
+    }
+    .btn-secondary-cta:hover {
+        background-color: #f0f8ff;
+    }
+    .cta-buttons i {
+        margin-right: 8px;
+    }
+    .features-grid {
+        display: flex;
+        justify-content: space-around;
+        gap: 20px;
+        padding-top: 30px;
+    }
+    .feature-card {
+        flex: 1;
+        padding: 20px;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        text-align: left;
+        background-color: #f9f9f9;
+    }
+    .feature-card h3 {
+        color: #007bff;
+        margin-top: 0;
+    }
+    /* Responsive adjustment for features */
+    @media (max-width: 768px) {
+        .features-grid {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}

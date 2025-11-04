@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Report a Pet 🐾{% endblock %}
+
+{% block extra_head %}
+<style>
+    body {
+        /* updated background image - replace the URL below */
+        background:
+            
+            url('https://i.ibb.co/ZpXNPJT5/Pet-15.png') center/cover no-repeat fixed;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        min-height: 100vh;
+        font-family: 'Poppins', sans-serif;
+        padding: 30px 0;
+    }
+
+    /* Animation to make the gradient slowly shift */
+    @keyframes gradient-animation {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /*
+     * CONTAINER & CARD STYLES
+    */
+    .cool-form-container {
+        max-width: 750px; /* Slightly wider to accommodate cards */
+        margin: 50px auto;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.95); /* Frosted glass base */
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(31, 38, 135, 0.3);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .cool-form-container h2 {
+        color: #343a40;
+        font-weight: 800;
+        margin-bottom: 5px;
+        border-bottom: 4px solid #FF6B6B; /* Accent line */
+        display: inline-block;
+        padding-bottom: 5px;
+    }
+
+    /* Style for the card wrapper */
+    .form-card-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive columns */
+        gap: 20px; /* Space between cards */
+        margin-top: 25px;
+    }
+
+    /* Individual Card Styles */
+    .form-card {
+        padding: 25px;
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease; /* TRANSITION! */
+    }
+
+    /* Cool Hover Effect */
+    .form-card:hover {
+        transform: translateY(-5px); /* Lift the card */
+        box-shadow: 0 10px 25px rgba(69, 183, 209, 0.3); /* Accent shadow */
+    }
+
+    /*
+     * INPUT & BUTTON STYLES
+    */
+    .form-card label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-card input,
+    .form-card select,
+    .form-card textarea {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px;
+        width: 100%;
+        box-shadow: none;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-card input:focus,
+    .form-card select:focus,
+    .form-card textarea:focus {
+        border-color: #4ECDC4;
+        box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+    }
+
+    /* Button styling (customizing Bootstrap's btn-primary) */
+    .btn-primary {
+        background-color: #4ECDC4;
+        border-color: #4ECDC4;
+        color: #fff;
+        font-weight: 700;
+        padding: 12px 30px;
+        border-radius: 50px; /* Pill shape */
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 10px rgba(78, 205, 196, 0.4);
+    }
+
+    .btn-primary:hover {
+        background-color: #45B7D1;
+        border-color: #45B7D1;
+        transform: scale(1.02); /* Slight scale on hover */
+        box-shadow: 0 6px 15px rgba(69, 183, 209, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cool-form-container">
+    <h2>Report a Pet Details 📝</h2>
+    <p class="text-muted">Fill out the cards below with all the necessary information about the pet.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+
+            <div class="form-card">
+                <h5 class="text-secondary mb-3">Identification 🐾</h5>
+                <div class="mb-3">
+                    <label for="id_pet_type">Pet Type</label>
+                    {{ form.pet_type }}
+                </div>
+                <div class="mb-3">
+                    <label for="id_breed">Breed</label>
+                    {{ form.breed }}
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h5 class="text-secondary mb-3">Appearance 🌈</h5>
+                <div class="mb-3">
+                    <label for="id_color">Color</label>
+                    {{ form.color }}
+                </div>
+                <div class="mb-3">
+                    <label for="id_request_type">Report Type</label>
+                    {{ form.request_type }}
+                </div>
+            </div>
+
+            <div class="form-card" style="grid-column: 1 / -1;">
+                <h5 class="text-secondary mb-3">Context & Location 📍</h5>
+                <div class="mb-3">
+                    <label for="id_location">Location (Last Seen/Found)</label>
+                    {{ form.location }}
+                </div>
+                <div class="mb-3">
+                    <label for="id_description">Detailed Description</label>
+                    {{ form.description }}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary">
+                Submit Report & Help Find a Home!
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

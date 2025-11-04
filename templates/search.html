@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    
+    <style>
+        /* Basic styles for messages and layout (ideally moved to style.css) */
+        body { font-family: sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        header { background-color: #007bff; color: white; padding: 15px 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: white; text-decoration: none; margin-left: 15px; font-weight: 500; transition: color 0.3s; }
+        nav a:hover { color: #d1ecf1; }
+        .logo { font-size: 1.5em; font-weight: bold; }
+        main { padding: 20px; min-height: 70vh; max-width: 1200px; margin: auto; }
+        footer { background-color: #343a40; color: white; text-align: center; padding: 15px 0; font-size: 0.9em; }
+        .messages { list-style: none; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .messages .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .messages .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .messages .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+
+        /* Responsive Nav Menu (basic mobile stacking) */
+        @media (max-width: 600px) {
+            nav { flex-direction: column; align-items: flex-start; }
+            nav a { margin: 5px 0 5px 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="{% url 'home' %}">🐾 Pet Adoption and Rescue Portal</a>
+            </div>
+            <div>
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'report_pet' %}">Report Pet</a> 
+                <a href="{% url 'search' %}">Search</a> 
+                
+                {% if user.is_authenticated %}
+                    <span style="margin-left: 15px;">Hello, {{ user.username }}!</span>
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>{% block title %}Pet Adoption and Rescue Portal{% endblock %}</title>
+
+    <!-- Tailwind + Inter -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background-color: #f4f4f4; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #9ca3af; }
+        .modal-backdrop { transition: opacity 0.3s ease-in-out; opacity: 0; pointer-events: none; }
+        .modal-backdrop.active { opacity: 1; pointer-events: auto; }
+        /* small helper for primary color used in classes */
+        .bg-primary { background-color: #0ea5a4; } /* teal-500 */
+        .text-primary { color: #0ea5a4; }
+    </style>
+</head>
+<body class="min-h-screen bg-[url('https://i.ibb.co/mCZ9tjp7/Pet-13.png')] bg-cover bg-center bg-fixed">
+
+{% block content %}
+<div class="container mx-auto p-4 sm:p-8">
+    <!-- Header -->
+    <header class="text-center mb-6 sm:mb-10">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800 tracking-tight">Our Rescue Family</h1>
+        <p class="text-md text-gray-600 mt-2 max-w-2xl mx-auto">
+            Meet the wonderful pets waiting for their forever homes or currently recovering in our care.
+        </p>
+    </header>
+
+    <!-- Search + Filter Row -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div class="flex-1 flex items-center bg-white rounded-xl shadow-lg p-3 gap-3">
+            <!-- Search Tab / Input -->
+            <div class="flex items-center gap-3 w-full">
+                <button id="search-tab" class="px-3 py-2 rounded-lg text-sm font-medium bg-primary text-white shadow-sm">Search</button>
+                <input id="search-input" type="search" placeholder="Search by name, breed, location..." class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/40" />
+                <button id="clear-search" class="px-3 py-2 rounded-lg text-sm bg-gray-100 hover:bg-gray-200">Clear</button>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex items-center gap-2">
+            <button id="filter-all" class="filter-btn px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-white shadow-md" data-filter="all">All Pets</button>
+            <button id="filter-adoptable" class="filter-btn px-4 py-2 text-sm font-semibold rounded-lg text-gray-700 bg-white border border-gray-200" data-filter="Adoptable">Available</button>
+            <button id="filter-rescued" class="filter-btn px-4 py-2 text-sm font-semibold rounded-lg text-gray-700 bg-white border border-gray-200" data-filter="Rescued/Pending">Rescued/Pending</button>
+        </div>
+    </div>
+
+    <!-- Pet Cards Container -->
+    <div id="pets-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- JS will render cards here -->
+    </div>
+
+    <!-- Empty State Message -->
+    <div id="empty-message" class="hidden text-center p-10 mt-10 bg-white rounded-xl shadow-inner border border-gray-200">
+        <p class="text-xl font-medium text-gray-500">No pets match the current filters.</p>
+        <p class="text-gray-400 mt-2">Try clearing the search or selecting "All Pets".</p>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div id="contact-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onclick="closeContactModal()">
+    <div class="bg-white rounded-xl shadow-2xl p-6 sm:p-8 max-w-md w-11/12 transform transition-all duration-300 scale-95" onclick="event.stopPropagation()">
+        <div class="flex justify-between items-start mb-4">
+            <h3 id="modal-title" class="text-xl font-bold"></h3>
+        </div>
+        <p id="modal-description" class="text-gray-600 mb-6"></p>
+        <div class="space-y-2">
+            <div><strong>Email:</strong> <span id="modal-email"></span></div>
+            <div><strong>Phone:</strong> <span id="modal-phone"></span></div>
+        </div>
+        <button onclick="closeContactModal()" class="mt-6 w-full py-3 bg-primary text-white font-bold rounded-lg hover:opacity-95 transition">Close</button>
+    </div>
+</div>
+
+<script>
+    // Company Contact
+    const companyEmail = "mohd.anash@ciphermystic.me";
+    const companyPhone = "+91-9508913641";
+
+    // Example pets (replace with Django context rendering if desired)
+     const pets = [
+        { name: "Buddy", status: "Adoptable", image: "https://i.ibb.co/Q2s3bb9/Pet-1.png", breed: "Golden Retriever", location: "Downtown", color: "Brown", description: "Friendly and playful, great with kids." },
+        { name: "Luna", status: "Adoptable", image: "https://iili.io/KsRjOhX.md.png", breed: "Domestic Shorthair", location: "Riverside", color: "Calico", description: "Calm, house-trained, enjoys short walks." },
+        { name: "Rocky", status: "Rescued/Pending", image: "https://iili.io/KsRjZCu.md.png", breed: "American Pit Bull Mix", location: "Suburb", color: "Brindle", description: "Energetic, very smart and eager to learn." },
+        { name: "Pip", status: "Adoptable", image: "https://iili.io/KsRjyvV.md.png", breed: "Parakeet", location: "Uptown", color: "Blue & Yellow", description: "Chill, loves naps and short play sessions." },
+        { name: "Shadow", status: "Adoptable", image: "https://iili.io/KsRjm3x.md.png", breed: "German Shepherd", location: "Old Town", color: "Black & Tan", description: "Curious and affectionate, good with other dogs." },
+        { name: "Milo", status: "Rescued/Pending", image: "https://iili.io/KsRwYFf.md.png", breed: "Dachshund", location: "City Center", color: "Brown", description: "Small and lively, perfect apartment dog." },
+        { name: "Peanut", status: "Adoptable", image: "https://iili.io/KsRwX6b.md.png", breed: "Rabbit (Holland Lop)", location: "North Side", color: "Grey", description: "Loyal and trainable, needs active home." },
+        { name: "Zeus", status: "Adoptable", image: "https://iili.io/KsRwGt9.md.png", breed: "Maine Coon", location: "East End", color: "Grey Tabby", description: "Sweet and calm, great companion." },
+        { name: "Daisy", status: "Adoptable", image: "https://iili.io/KsRwjFj.md.png", breed: "Beagle", location: "West Park", color: "Tricolor", description: "Playful and strong, needs space to run." },
+        { name: "Bolt", status: "Rescued/Pending", image: "https://iili.io/KsRwboX.md.png", breed: "Border Collie Mix", location: "Lakeside", color: "Black and White", description: "High energy, requires experienced owner." },
+        { name: "Toby", status: "Adoptable", image: "https://iili.io/KsRwmVn.md.png", breed: "Pomeranian", location: "Harbor", color: "White", description: "Affectionate and social, great with families." },
+        { name: "Coral", status: "Adoptable", image: "https://iili.io/KsRN9KG.md.png", breed: "Betta Fish", location: "Countryside", color: "Red and Blue", description: "Gentle and loving, enjoys outdoors." }
+    ];
+
+    const petsContainer = document.getElementById('pets-container');
+    const emptyMessage = document.getElementById('empty-message');
+    const contactModal = document.getElementById('contact-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalEmail = document.getElementById('modal-email');
+    const modalPhone = document.getElementById('modal-phone');
+    const modalDescription = document.getElementById('modal-description');
+    const searchInput = document.getElementById('search-input');
+    const clearSearch = document.getElementById('clear-search');
+
+    function openContactModal(pet) {
+        modalTitle.textContent = (pet.name || "Pet") + (pet.breed ? " — " + pet.breed : "");
+        modalEmail.textContent = companyEmail;
+        modalPhone.textContent = companyPhone;
+        modalDescription.textContent = pet.description || "";
+        contactModal.classList.add('active');
+    }
+    function closeContactModal() { contactModal.classList.remove('active'); }
+
+    function createPetCard(pet) {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-xl shadow-md overflow-hidden";
+
+        // image container - change h-48 to adjust image size
+        const imgWrap = document.createElement('div');
+        imgWrap.className = "h-70 overflow-hidden"; // increased height for clearer images
+        const img = document.createElement('img');
+        img.src = pet.image;
+        img.alt = pet.name || 'Pet image';
+        img.className = "w-full h-full object-cover";
+        img.loading = "lazy";
+        img.onerror = function() { this.onerror = null; this.src = 'https://placehold.co/400x300/cbd5e1/000000?text=Image+Unavailable'; };
+        imgWrap.appendChild(img);
+        card.appendChild(imgWrap);
+
+        const body = document.createElement('div');
+        body.className = "p-4";
+        const title = document.createElement('h3');
+        title.className = "text-lg font-semibold text-gray-800";
+        title.textContent = (pet.name || "Unknown") + (pet.breed ? " — " + pet.breed : "");
+        body.appendChild(title);
+
+        const meta = document.createElement('div');
+        meta.className = "text-sm text-gray-600 mt-1";
+        meta.textContent = [(pet.location || ""), (pet.color || ""), (pet.status || "")].filter(Boolean).join(" • ");
+        body.appendChild(meta);
+
+        const desc = document.createElement('p');
+        desc.className = "text-gray-600 mt-3 text-sm";
+        desc.textContent = (pet.description || "").slice(0, 120);
+        body.appendChild(desc);
+
+        const actions = document.createElement('div');
+        actions.className = "mt-4 flex gap-2";
+        const contactBtn = document.createElement('button');
+        contactBtn.className = "px-3 py-2 bg-primary text-white rounded-md text-sm font-semibold";
+        contactBtn.textContent = "Contact";
+        contactBtn.onclick = () => openContactModal(pet);
+        actions.appendChild(contactBtn);
+        body.appendChild(actions);
+
+        card.appendChild(body);
+        return card;
+    }
+
+    function renderPets(filter = 'all', query = '') {
+        petsContainer.innerHTML = '';
+        const q = (query || '').trim().toLowerCase();
+        const filtered = pets.filter(p => {
+            if (filter !== 'all' && (!p.status || p.status !== filter)) return false;
+            if (!q) return true;
+            const hay = ((p.name||"") + " " + (p.breed||"") + " " + (p.location||"") + " " + (p.color||"") + " " + (p.description||"")).toLowerCase();
+            return hay.includes(q);
+        });
+        if (filtered.length === 0) {
+            emptyMessage.classList.remove('hidden');
+        } else {
+            emptyMessage.classList.add('hidden');
+            filtered.forEach(p => petsContainer.appendChild(createPetCard(p)));
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Filter button behavior
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('bg-primary','text-white','shadow-md'));
+                e.currentTarget.classList.add('bg-primary','text-white','shadow-md');
+                const filter = e.currentTarget.dataset.filter === 'all' ? 'all' : e.currentTarget.dataset.filter;
+                renderPets(filter, searchInput.value);
+            });
+        });
+
+        // Search input behavior (live search)
+        let activeFilter = 'all';
+        // set initial active style
+        document.getElementById('filter-all').classList.add('bg-primary','text-white','shadow-md');
+
+        searchInput.addEventListener('input', () => {
+            // find currently active filter button
+            const active = Array.from(document.querySelectorAll('.filter-btn')).find(b => b.classList.contains('bg-primary'));
+            activeFilter = active ? (active.dataset.filter === 'all' ? 'all' : active.dataset.filter) : 'all';
+            renderPets(activeFilter, searchInput.value);
+        });
+
+        clearSearch.addEventListener('click', () => { searchInput.value = ''; renderPets(activeFilter, ''); });
+
+        // Search tab button focuses input
+        document.getElementById('search-tab').addEventListener('click', () => { searchInput.focus(); });
+
+        // initialize
+        renderPets('all', '');
+    });
+</script>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,100 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Login</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <!-- Optional: simple inline styles to make it usable without CSS -->
+    <style>
+        html, body { height: 100%; margin: 0; }
+
+        /* Updated background image with light overlay for readability */
+        body {
+            font-family: Arial, sans-serif;
+            background:
+                url('https://i.ibb.co/ZpXNPJT5/Pet-15.png') center/cover no-repeat fixed;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* keep form container slightly translucent so bg shows through */
+        .auth-container {
+            max-width: 420px;
+            margin: 6vh auto;
+            background: rgba(255,255,255,0.95);
+            padding: 28px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,.06);
+        }
+        .auth-container h1{ margin:0 0 18px; font-size:22px; }
+        .field{ margin-bottom:12px; }
+        label{ display:block; margin-bottom:6px; font-size:13px; color:#333; }
+        input[type="text"], input[type="password"], input[type="email"]{ width:100%; padding:10px 12px; border:1px solid #dcdfe6; border-radius:6px; }
+        .actions{ display:flex; align-items:center; justify-content:space-between; margin-top:14px; }
+        button.primary{ background:#0b76ef; color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; }
+        a.link{ color:#0b76ef; text-decoration:none; font-size:13px; }
+        .errors{ color:#c62828; font-size:13px; margin-bottom:12px; }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <h1>Sign in</h1>
+
+        {% if messages %}
+            <div class="errors">
+                {% for message in messages %}
+                    <div>{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if form %}
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}" />
+                {% endif %}
+                {% if form.non_field_errors %}
+                    <div class="errors">{{ form.non_field_errors }}</div>
+                {% endif %}
+                {{ form.as_p }}
+                <div class="actions">
+                    <label style="font-weight:normal;">
+                        {{ form.remember_me }} Remember me
+                    </label>
+                    <button type="submit" class="primary">Log in</button>
+                </div>
+            </form>
+        {% else %}
+            <!-- Fallback plain form (works with Django's default auth view expecting 'username' and 'password') -->
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}" />
+                {% endif %}
+                <div class="field">
+                    <label for="id_username">Username or Email</label>
+                    <input type="text" name="username" id="id_username" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="id_password">Password</label>
+                    <input type="password" name="password" id="id_password" required>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                    <label style="font-weight:normal;"><input type="checkbox" name="remember"> Remember me</label>
+                    <a class="link" href="#">Forgot password?</a>
+                </div>
+                <div style="margin-top:16px;">
+                    <button type="submit" class="primary">Log in</button>
+                </div>
+            </form>
+        {% endif %}
+
+        <p style="margin-top:16px;font-size:14px;color:#555;">
+            Don't have an account? <a class="link" href="{% url 'register' %}">Sign up</a>
+        </p>
+    </div>
+</body>
+</html>
